@@ -2,6 +2,8 @@ package com.webtrak.identity.service.impl;
 
 import com.webtrak.identity.entity.User;
 import com.webtrak.identity.enums.UserStatus;
+import com.webtrak.identity.exception.InvalidCredentialsException;
+import com.webtrak.identity.exception.UserInactiveException;
 import com.webtrak.identity.repository.UserRepository;
 import com.webtrak.identity.repository.UserRoleRepository;
 import com.webtrak.identity.service.UserService;
@@ -20,10 +22,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public User loadActiveUserByEmail(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+                .orElseThrow(InvalidCredentialsException::new);
 
         if (user.getStatus() != UserStatus.ACTIVE) {
-            throw new RuntimeException("User is inactive");
+            throw new UserInactiveException();
         }
 
         return user;

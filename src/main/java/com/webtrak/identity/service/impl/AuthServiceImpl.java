@@ -4,6 +4,7 @@ import com.webtrak.identity.dto.internal.InternalUserDto;
 import com.webtrak.identity.dto.request.LoginRequest;
 import com.webtrak.identity.dto.response.LoginResponse;
 import com.webtrak.identity.entity.User;
+import com.webtrak.identity.exception.InvalidCredentialsException;
 import com.webtrak.identity.mapper.UserMapper;
 import com.webtrak.identity.security.jwt.JwtUtil;
 import com.webtrak.identity.service.AuthService;
@@ -28,7 +29,8 @@ public class AuthServiceImpl implements AuthService {
         User user = userService.loadActiveUserByEmail(request.email());
 
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            throw new RuntimeException("Invalid credentials");
+            throw new InvalidCredentialsException();
+
         }
 
         List<String> roles = userService.getUserRoles(user);
